@@ -10,23 +10,23 @@ Conf/Sev: confidence it's a bug / severity if it is (H = wrong results or crash,
 
 | ID | Found at | Conf/Sev | Category | Short description | Decision | Done |
 |---|---|---|---|---|---|---|
-| [API-01](#api-01) ✔ ⭐ | 647, 632 | H/H | wrong variable | `speciesParamStructArray[sp]` is the parameter-descriptor table `[tot_prms]`, indexed here by species. `Multis… |  | [ ] |
-| [API-02](#api-02) | 614 | M/H | NULL deref | `RBCspeciesParam` is only allocated when `useRBCTiers`; it's used when `useMultispAssess` is set, so it crashe… |  | [ ] |
-| [API-02b](#api-02b) | 589 | H/L | no NULL check | `xmlReadFileDestFolder` result is not checked, so a missing file segfaults. |  | [ ] |
-| [API-03](#api-03) | 1502 | M/H | unchecked bounds | Stock loop bound is `NumRegions` from XML, never checked against `K_num_stocks_per_sp`. `CvLA0`/`CvLAmax` are … |  | [ ] |
-| [API-03b](#api-03b) | 741 | H/L | cosmetic | `\n` embedded in the error-path string. |  | [ ] |
-| [API-04](#api-04) ✔ ⭐ | 893 | H/H | wrong variable | `FunctGroupArray[sp].speciesParams[sp] == TRUE`: species index used as a parameter id. Can also write to an un… |  | [ ] |
-| [API-04b](#api-04b) | 897 | H/L | dead check | `scale_index = b; if (scale_index != -1)` is always true. |  | [ ] |
-| [API-05](#api-05) | 923 | H/L | copy-paste | Opens `assessprmIfname` but the error message prints `forceIfname`. Line 916 duplicates line 918. |  | [ ] |
-| [API-06](#api-06) | 966 | M/M | wrong check type | `Num_Sexes` is read with `binary_check`, so 2 sexes is impossible and 0 is allowed. |  | [ ] |
-| [API-06b](#api-06b) | 1083 | H/L | copy-paste | Error says 'Tier6/TriggerPoints' but the value is read from 'Tier_Assessment'. |  | [ ] |
-| [API-06c](#api-06c) | 1011 | L/L | uninitialised | `CloseKinEst` is a per-species malloc but only `[0]` is filled. Seeds at 1007-1009 come from consecutive `cloc… |  | [ ] |
-| [API-07](#api-07) | 601 | L/H | bounds | 4 `detrit_import` rows are written but `K_num_detritus*2` are allocated, so it overruns if there is only 1 det… |  | [ ] |
-| [API-08](#api-08) | 1489 | M/H | unchecked bounds | Arrays sized `K_num_fisheries` are filled with XML `NumFisheries`; `Mzero`/`MeanLenAge`/`Fecund` are sized `Ov… |  | [ ] |
-| [API-09](#api-09) | 1165 | M/L | leak | `RAssessRscriptName` is re-allocated and the first allocation leaks. |  | [ ] |
-| [API-10](#api-10) | 1150 | L/M | truncation | `min_TACchange = (int)...` would truncate a proportion to 0. |  | [ ] |
-| [API-11](#api-11) | 1485 | L/M | possibly inverted condition | `MeanLenAge` is read when `!flagLAdirect`, which looks opposite to the SigmaLenAge pattern. |  | [ ] |
-| [API-12](#api-12) | 496 | M/L | float == TRUE | `assess_flag == TRUE` here; elsewhere the test is `> 0`. |  | [ ] |
+| [API-01](#api-01) ✔ ⭐ | 647, 632 | H/H | wrong variable | `speciesParamStructArray[sp]` is the parameter-descriptor table `[tot_prms]`, indexed here by species. `Multis… | C | [x] |
+| [API-02](#api-02) | 614 | M/H | NULL deref | `RBCspeciesParam` is only allocated when `useRBCTiers`; it's used when `useMultispAssess` is set, so it crashe… | B (already fixed) | [x] |
+| [API-02b](#api-02b) | 589 | H/L | no NULL check | `xmlReadFileDestFolder` result is not checked, so a missing file segfaults. | B (already fixed) | [x] |
+| [API-03](#api-03) | 1502 | M/H | unchecked bounds | Stock loop bound is `NumRegions` from XML, never checked against `K_num_stocks_per_sp`. `CvLA0`/`CvLAmax` are … | C | [x] |
+| [API-03b](#api-03b) | 741 | H/L | cosmetic | `\n` embedded in the error-path string. | C | [x] |
+| [API-04](#api-04) ✔ ⭐ | 893 | H/H | wrong variable | `FunctGroupArray[sp].speciesParams[sp] == TRUE`: species index used as a parameter id. Can also write to an un… | E (indexing fixed) | [x] |
+| [API-04b](#api-04b) | 897 | H/L | dead check | `scale_index = b; if (scale_index != -1)` is always true. | A | [x] |
+| [API-05](#api-05) | 923 | H/L | copy-paste | Opens `assessprmIfname` but the error message prints `forceIfname`. Line 916 duplicates line 918. | B (already fixed) | [x] |
+| [API-06](#api-06) | 966 | M/M | wrong check type | `Num_Sexes` is read with `binary_check`, so 2 sexes is impossible and 0 is allowed. | B (already fixed) | [x] |
+| [API-06b](#api-06b) | 1083 | H/L | copy-paste | Error says 'Tier6/TriggerPoints' but the value is read from 'Tier_Assessment'. | B (already fixed) | [x] |
+| [API-06c](#api-06c) | 1011 | L/L | uninitialised | `CloseKinEst` is a per-species malloc but only `[0]` is filled. Seeds at 1007-1009 come from consecutive `cloc… | B | [x] |
+| [API-07](#api-07) | 601 | L/H | bounds | 4 `detrit_import` rows are written but `K_num_detritus*2` are allocated, so it overruns if there is only 1 det… | D → proposal | [ ] |
+| [API-08](#api-08) | 1489 | M/H | unchecked bounds | Arrays sized `K_num_fisheries` are filled with XML `NumFisheries`; `Mzero`/`MeanLenAge`/`Fecund` are sized `Ov… | D → proposal | [ ] |
+| [API-09](#api-09) | 1165 | M/L | leak | `RAssessRscriptName` is re-allocated and the first allocation leaks. | D → proposal | [ ] |
+| [API-10](#api-10) | 1150 | L/M | truncation | `min_TACchange = (int)...` would truncate a proportion to 0. | B (already fixed) | [x] |
+| [API-11](#api-11) | 1485 | L/M | possibly inverted condition | `MeanLenAge` is read when `!flagLAdirect`, which looks opposite to the SigmaLenAge pattern. | C | [x] |
+| [API-12](#api-12) | 496 | M/L | float == TRUE | `assess_flag == TRUE` here; elsewhere the test is `> 0`. | C (changed to > 0 anyway) | [x] |
 
 ---
 
@@ -67,7 +67,7 @@ Search for: `FunctGroupArray[sp].speciesParams`
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
-- [ ] C. Not a bug / intended behaviour — leave as is
+- [Yes] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
@@ -76,6 +76,8 @@ Search for: `FunctGroupArray[sp].speciesParams`
 > 
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision C (not a bug); no change in this batch. The code already uses `isImpacted == TRUE` and `RBCspeciesParam[sp][MultispAssessType_id]` (changed in an earlier pass); your working-copy edit removed the old Nov 2026 comment above it. Search for: `RBCspeciesParam[sp][MultispAssessType_id] > 0`.
 
 ---
 
@@ -104,16 +106,19 @@ Search for: `if(bm->useRBCTiers){`
 
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
-- [ ] B. Agree it's a bug — but fix it differently (describe below)
+- [Yes] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Already fixed
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision B — already fixed in your working copy (batch 004). The `useMultispAssess` block in `readModelAssessmentParameters` is now nested inside `if(bm->useRBCTiers){`, so `RBCspeciesParam` is always allocated before it is read. Search for: `bm->RBCestimation.earliestYr = MAXINT;`.
+- Knock-on: with RBC tiers off, `useMultispAssess` no longer sets `PGMSY_on`, `earliestYr` or `ReviewYr` here. That matches the fact that `readTierAssessmentManagementXML` (which reads the PGMSY links and R script names) also only runs under RBC tiers.
 
 ---
 
@@ -142,16 +147,18 @@ Search for: `inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0)
 
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
-- [ ] B. Agree it's a bug — but fix it differently (describe below)
+- [Yes] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Already fixed
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision B — already fixed in your working copy (batch 004): `quit` if the assessment XML can't be opened. Search for: `if(!inputDoc) {`.
 
 ---
 
@@ -181,7 +188,7 @@ Search for: `attributeGroup = getParentNode(bm, fileName, groupingNode, "CvLA0",
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
-- [ ] C. Not a bug / intended behaviour — leave as is
+- [Yes] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
@@ -190,6 +197,8 @@ Search for: `attributeGroup = getParentNode(bm, fileName, groupingNode, "CvLA0",
 > 
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision C (not a bug); no change. Related bound checks are proposed under [API-08](#api-08).
 
 ---
 
@@ -219,7 +228,7 @@ Search for: `for (ns = 0; ns < bm->K_num_sexes; ns++) {`
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
-- [ ] C. Not a bug / intended behaviour — leave as is
+- [Yes] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
@@ -228,6 +237,8 @@ Search for: `for (ns = 0; ns < bm->K_num_sexes; ns++) {`
 > 
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision C; no change.
 
 ---
 
@@ -259,13 +270,16 @@ Search for: `FunctGroupArray[sp].speciesParams[sp] == TRUE`
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
-- [ ] E. Real but defer (low priority / later)
+- [Yes] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> indexing fixed by not sure ghe TACmult value is actually ever used anywhere
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision E (defer). The indexing was already fixed in your working copy: the condition now tests `isFished == TRUE` instead of `speciesParams[sp]`. Search for: `(FunctGroupArray[sp].isFished == TRUE))) {` in `Fill_TACmult`.
+- On your question: `RBCspeciesArray[sp].TAC_mult` is allocated and freed in `atAssessTierSetup.c` and filled here, but nothing in the tree reads it. `atManageAnnual.c` uses `bm->TAC_multiyr`, which is a different variable. So `Fill_TACmult` currently has no effect on results. Left deferred.
 
 ---
 
@@ -293,7 +307,7 @@ Search for: `scale_index = b;`
 **Suggested fix (from review):** tidy
 
 **Your response** (tick one; add detail in comments)
-- [ ] A. Agree it's a bug — apply the suggested fix
+- [Yes] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
@@ -304,6 +318,8 @@ Search for: `scale_index = b;`
 > 
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision A — done. Removed the always-true `if(scale_index != -1)` wrapper in `Fill_TACmult` and un-indented the loop it held. No behaviour change. Search for: `(API-04b)`.
 
 ---
 
@@ -332,16 +348,18 @@ Search for: `if ((fp = fopen(bm->assessprmIfname, "r")) == NULL)`
 
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
-- [ ] B. Agree it's a bug — but fix it differently (describe below)
+- [Yes] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> It is already fixed
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision B — already fixed in your working copy (batch 004): the error now prints `bm->assessprmIfname`. Search for: `get_TAC_mult: Can't open %s\n", bm->assessprmIfname`.
 
 ---
 
@@ -370,16 +388,19 @@ Search for: `bm->K_num_sexes = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRI
 
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
-- [ ] B. Agree it's a bug — but fix it differently (describe below)
+- [Yes] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Already fixed
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision B — already fixed in your working copy (batch 004): `Num_Sexes` is read with `integer_check`. Search for: `integer_check, "Num_Sexes"`.
+- Follow-up for you to decide: `integer_check` does not limit the value to 1–2. `sexStrings[]` has only 2 entries (`"F", "M"`), so `Num_Sexes` > 2 would read past it in `readStockAgeAssessTierXMLData` etc. A one-line `if ((bm->K_num_sexes < 1) || (bm->K_num_sexes > 2)) quit(...)` after the read would close this. Not changed.
 
 ---
 
@@ -408,16 +429,18 @@ Search for: `if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Tier_A
 
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
-- [ ] B. Agree it's a bug — but fix it differently (describe below)
+- [X] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Already fixed
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision B — already fixed in your working copy (batch 004): message now says `Tier_Assessment/TriggerPoints`. Search for: `'Tier_Assessment/TriggerPoints'`.
 
 ---
 
@@ -446,16 +469,20 @@ Search for: `clock()`
 
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
-- [ ] B. Agree it's a bug — but fix it differently (describe below)
+- [X] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Find some other way of setting the seeds so not likely to be identical
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision B — done (seeds only, per your comment). If a seed is 0 in the XML, it is now built from `time(NULL)` mixed with `clock()`, then scrambled with a different multiplier for each of x, y and z. This makes the three seeds differ from each other and from run to run. Each seed is kept in 1..161803397, because `ran3` needs |seed| < MSEED (161803398), so a raw `time()` value would be too large. The seeds actually used are written to the log file so a run can be repeated by putting them in the XML. Seeds supplied in the XML are used unchanged. Search for: `(API-06c)`.
+- Note: `ran3` (sjwlib/drandom.c) keeps one shared static state. It only re-seeds on its first call or when given a negative seed, so after the first call `Iseedx` and `Iseedz` do not drive independent streams. The fix ensures runs without fixed seeds vary, but don't rely on x/y/z being separate streams.
+- The other half of the review note (`CloseKinEst` is a `malloc` per species but only `[0]` is filled through `bm->CloseKinEst->`) was not changed. Nothing seems to read past `[0]`, so it is latent only.
 
 ---
 
@@ -486,14 +513,19 @@ Search for: `K_num_detritus * 2`
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
-- [ ] D. Unsure — Claude to investigate further and report back
+- [Yes] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Not sure it a bug but doubled K_num_detritus in teh allocate anyway
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision D — investigated; no code change beyond your working-copy edit (`DiscardFate` now allocated `K_num_detritus * 2`, which is harmless over-allocation).
+- **No overrun.** `alloc2d(nfzones, K_num_detritus * 2)` gives `detrit_import[2*K_num_detritus][nfzones]`. `readDetritusXML` writes rows 0–3 (`input_DLwc`, `input_DRwc`, `input_DLsed`, `input_DRsed`). Atlantis always has at least DL and DR, so `K_num_detritus` ≥ 2 and there are ≥ 4 rows. The original `DiscardFate` size (`[K_num_detritus][2]`) was already correct for `DiscardFate[index][WC/SED]`.
+- **Separate latent issue found.** `atnetwork.c` reads `detrit_import[(stage * 2) + detIndex][z]`, where `detIndex` is the group's position among detritus groups in Groups.csv order (atUtilGroupIO.c). The read side stores rows as 0 = DLwc, 1 = DRwc, 2 = DLsed, 3 = DRsed, i.e. `stage*2 + (0 for DL, 1 for DR)`. These only agree if DL is the first detritus group and DR the second. If e.g. DC (carrion) comes first in Groups.csv, DL gets the DR value and DR reads row 2/4 (sediment DL or an unfilled zero row).
+- **Proposed fix** (needs your call): in `atnetwork.c`, index by detritus type, not `detIndex`, e.g. `detrit_import[(stage * 2) + ((FunctGroupArray[sp].groupType == REF_DET) ? 1 : 0)][z]`. Optionally keep `detrit_import` at a fixed 4 rows. `DiscardFate[detIndex]` is fine as is (filled in `detIndex` order).
 
 ---
 
@@ -524,7 +556,7 @@ Search for: `readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, 
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
-- [ ] D. Unsure — Claude to investigate further and report back
+- [Yes] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
@@ -532,6 +564,16 @@ Search for: `readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, 
 > 
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision D — investigated; no code change.
+- **Confirmed.** `Tier_Assessment_Allocate` (atAssessTierSetup.c) sizes the per-fleet vectors (`DiscCV`, `CatchCV`, `EffortCV`, `CPUEcv`, `PGMSY_q`, `Start_SelInflect`, … ) by `K_num_fisheries`, and the age arrays (`Mzero`, `MeanLenAge`, `SigmaLenAge`, `Fecund`) by `OverallMaxAge`. `readTierAssessmentManagementXML` then fills them to `NumFisheries_id` and `MaxAge_id` lengths.
+- The only `MaxAge > OverallMaxAge` guard is in `Tier_Assessment_Setup` (search `is > RBCestimation.OverallMaxAge`), which runs after the read. So an over-long `MaxAge` writes out of bounds before the guard fires. `Tier_Assessment_Allocate` can also raise `MaxAge_id` to `numCohorts * ageClassSize`, which makes this more likely.
+- There is no check at all that `NumFisheries` ≤ `K_num_fisheries`.
+- **Proposed fix:** in `Tier_Assessment_Allocate`, straight after the `MaxAge_id` raise (search `numCohorts * ageClassSize > bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]`), add for each assessed species:
+  - `if (MaxAge_id > OverallMaxAge) quit(...)` (same message as the existing guard, which can then stay or go);
+  - `if (NumFisheries_id > K_num_fisheries) quit(...)`;
+  - optionally `if (NumRegions_id > K_num_stocks_per_sp) quit(...)`, which also closes the [API-03](#api-03) bound cheaply.
+  These run before `readTierAssessmentManagementXML`, so they stop the overrun at the source. Awaiting your decision.
 
 ---
 
@@ -562,14 +604,19 @@ Search for: `bm->RAssessRscriptName = c_alloc2d(BMSLEN, bm->NumRAssessScriptName
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
-- [ ] D. Unsure — Claude to investigate further and report back
+- [Yes] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> How does it leak?
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision D — investigated; no code change.
+- **How it leaks.** `bm->RAssessRscriptName` is allocated in two places: `readRAssessFlagXML` (when `UsingRAssess`) and `readTierAssessmentManagementXML` (when `useRBCTiers` and `useMultispAssess`). Both run during `readModelAssessmentParameters`, R-assess first. If both flags are on, the second `c_alloc2d` overwrites the pointer and the first block (`NumRAssessScriptNames × BMSLEN` chars) is lost. The array is also never freed at shutdown (no `c_free2d(bm->RAssessRscriptName)` anywhere).
+- **Impact.** A small one-off leak at start-up. No wrong results, unless the two XML groups list different script names, in which case the Tier_Assessment list silently wins.
+- **Proposed fix:** before the second allocation, `if (bm->RAssessRscriptName) c_free2d(bm->RAssessRscriptName);` (and the same guard before the first, for symmetry). Then add `c_free2d` + set to NULL in the assessment free routine. Optionally warn if both groups define names. Awaiting your decision.
 
 ---
 
@@ -598,16 +645,19 @@ Search for: `bm->RBCestimation.min_TACchange = Util_XML_Read_Value(fileName, ATL
 
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
-- [ ] B. Agree it's a bug — but fix it differently (describe below)
+- [X] B. Agree it's a bug — but fix it differently (describe below)
 - [ ] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Already fixed
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision B — already fixed in your working copy (batch 004): `min_TACchange` is no longer cast to `int`. Search for: `"RBC_TACchange_min"`.
+- Your edit also removed the Nov 2026 comment from `myTACbuffer` on the same pattern; the fix itself (no `int` cast) is still in place.
 
 ---
 
@@ -637,7 +687,7 @@ Search for: `attributeGroup = getParentNode(bm, fileName, groupingNode, "MeanLen
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
-- [ ] C. Not a bug / intended behaviour — leave as is
+- [Yes] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
@@ -646,6 +696,8 @@ Search for: `attributeGroup = getParentNode(bm, fileName, groupingNode, "MeanLen
 > 
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision C; no change.
 
 ---
 
@@ -675,14 +727,16 @@ Search for: `if (FunctGroupArray[sp].speciesParams[assess_flag_id] == TRUE)`
 **Your response** (tick one; add detail in comments)
 - [ ] A. Agree it's a bug — apply the suggested fix
 - [ ] B. Agree it's a bug — but fix it differently (describe below)
-- [ ] C. Not a bug / intended behaviour — leave as is
+- [Yes] C. Not a bug / intended behaviour — leave as is
 - [ ] D. Unsure — Claude to investigate further and report back
 - [ ] E. Real but defer (low priority / later)
 
 **Your comments:**
 
-> 
+> Changed to >0 anyway as doesn't make functional difference
 
 **Outcome** _(Claude fills this in after the fix: date, change made, commit batch)_:
+
+**Outcome:** 2026-11-20. Decision C, but changed to `> 0` anyway in your working copy (batch 004), for consistency; no functional difference. Search for: `if (FunctGroupArray[sp].speciesParams[assess_flag_id] > 0) {` in `readAssessmentParamsXML`.
 
 ---

@@ -493,9 +493,9 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 			case AGE_STRUCTURED_BIOMASS: /* intentional fall though */
 			case BIOMASS:
 				/* So far only doing estimates for vertebrate species */
-				if (FunctGroupArray[sp].speciesParams[assess_flag_id] == TRUE)
-					warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n",
-							FunctGroupArray[sp].groupCode);
+                if (FunctGroupArray[sp].speciesParams[assess_flag_id] > 0) {
+                        warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", FunctGroupArray[sp].groupCode);
+                }
 
 				FunctGroupArray[sp].speciesParams[assess_flag_id] = 0.0;
 				break;
@@ -587,6 +587,10 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
     int sp;
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
+    
+    if(!inputDoc) {
+        quit("Missing the file %s/%s\n", bm->destFolder, filename);
+    }
 
 	printf("Assessment parameter file loading\n");
 	printf("0                                 100\n");
@@ -599,7 +603,7 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	printf("Create assessment detritus flow vectors\n");
 
 	detrit_import = (double **) alloc2d(bm->nfzones, bm->K_num_detritus * 2);
-	DiscardFate = (double **) alloc2d(2, bm->K_num_detritus);
+	DiscardFate = (double **) alloc2d(2, bm->K_num_detritus * 2);
 
 	/* Read the rest of the model run parameters */
 	readErrorStructureXML(bm, filename, inputDoc->children);
@@ -634,34 +638,32 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
         }
         */
         
-	}
     
-    if (bm->useMultispAssess) {
-        bm->RBCestimation.earliestYr = MAXINT;
-        
-        if(bm->RBCestimation.UseAtlantisPGMSY > 0) {
-            bm->PGMSY_on = TRUE;
-        }
-        
-        for(sp=0; sp<bm->K_num_tot_sp; sp++){
-            // Nov 2026: was testing speciesParamStructArray[sp] (indexed by species not parameter) and reading
-            // MultispAssessType from the biological speciesParams array rather than RBCspeciesParam
-            if (FunctGroupArray[sp].isImpacted == TRUE) {
-                if ((bm->RBCestimation.RBCspeciesParam[sp][MultispAssessType_id] > 0) && ((int)(bm->RBCestimation.RBCspeciesParam[sp][MultispAssessType_id]) < (IndicatorSpPGMSY + 1))) {
-                    bm->PGMSY_on = TRUE;
-                    // Make sure the R file is in place
-                
-                    fprintf(bm->logFile,"Set PGMSY_on as %s has MultispAssessType %e vs threshold %d\n", FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesParam[sp][MultispAssessType_id], (IndicatorSpPGMSY + 1));
-                
-                }
-            }
-            if ((FunctGroupArray[sp].isFished == TRUE)  && ((int)(bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id]) < bm->RBCestimation.earliestYr)) {
-                bm->RBCestimation.earliestYr = bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id];
+        if (bm->useMultispAssess) {
+            bm->RBCestimation.earliestYr = MAXINT;
+            
+            if(bm->RBCestimation.UseAtlantisPGMSY > 0) {
+                bm->PGMSY_on = TRUE;
             }
             
-            fprintf(bm->logFile,"Setting earliestYr as %s has isFished: %d AssessStart %d vs earliestYr %d\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].isFished, ((int)(bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id])), bm->RBCestimation.earliestYr);
+            for(sp=0; sp<bm->K_num_tot_sp; sp++){
+                if (FunctGroupArray[sp].isImpacted == TRUE) {
+                    if ((bm->RBCestimation.RBCspeciesParam[sp][MultispAssessType_id] > 0) && ((int)(bm->RBCestimation.RBCspeciesParam[sp][MultispAssessType_id]) < (IndicatorSpPGMSY + 1))) {
+                        bm->PGMSY_on = TRUE;
+                        // Make sure the R file is in place
+                        
+                        fprintf(bm->logFile,"Set PGMSY_on as %s has MultispAssessType %e vs threshold %d\n", FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesParam[sp][MultispAssessType_id], (IndicatorSpPGMSY + 1));
+                        
+                    }
+                }
+                if ((FunctGroupArray[sp].isFished == TRUE)  && ((int)(bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id]) < bm->RBCestimation.earliestYr)) {
+                    bm->RBCestimation.earliestYr = bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id];
+                }
+                
+                fprintf(bm->logFile,"Setting earliestYr as %s has isFished: %d AssessStart %d vs earliestYr %d\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].isFished, ((int)(bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id])), bm->RBCestimation.earliestYr);
+            }
+            bm->RBCestimation.ReviewYr = bm->RBCestimation.earliestYr;
         }
-        bm->RBCestimation.ReviewYr = bm->RBCestimation.earliestYr;
     }
     
     fflush(bm->logFile);
@@ -890,19 +892,18 @@ void Fill_TACmult(MSEBoxModel *bm){
 	if(bm->tsTACmult != NULL){
 		/* Set up the indexing on the names in the forcing file */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if ((FunctGroupArray[sp].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[sp].isImpacted == TRUE) || (FunctGroupArray[sp].speciesParams[sp] == TRUE))) {
+			if ((FunctGroupArray[sp].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[sp].isImpacted == TRUE) || (FunctGroupArray[sp].isFished == TRUE))) {
 				snprintf(str, sizeof(str), "%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tsTACmult->nv; b++) {
 					if (strcmp(str, bm->tsTACmult->varname[b]) == 0){
+						/* Nov 2026: removed always-true "if(scale_index != -1)" wrapper (API-04b) */
 						scale_index = b;
-						if(scale_index != -1){
-							for(titer = 0; titer < bm->RBCestimation.RBCspeciesParam[sp][Nyears_id]; titer++){
-								tstit = titer * 365.0 * 86400.0;
-								scalar = tsEval(bm->tsTACmult, scale_index, tstit);
-								bm->RBCestimation.RBCspeciesArray[sp].TAC_mult[titer] = scalar;
+						for(titer = 0; titer < bm->RBCestimation.RBCspeciesParam[sp][Nyears_id]; titer++){
+							tstit = titer * 365.0 * 86400.0;
+							scalar = tsEval(bm->tsTACmult, scale_index, tstit);
+							bm->RBCestimation.RBCspeciesArray[sp].TAC_mult[titer] = scalar;  //TODO: Where is this used
 
-								//printf("%s yr: %d TAC_mult %e\n", FunctGroupArray[sp].groupCode, titer, bm->RBCestimation.RBCspeciesArray[sp].TAC_mult[titer]);
-							}
+							//printf("%s yr: %d TAC_mult %e\n", FunctGroupArray[sp].groupCode, titer, bm->RBCestimation.RBCspeciesArray[sp].TAC_mult[titer]);
 						}
 					}
 				}
@@ -921,7 +922,7 @@ void get_TAC_mult(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, vo
 
 	/* Open the file */
 	if ((fp = fopen(bm->assessprmIfname, "r")) == NULL)
-		quit("get_TAC_mult: Can't open %s\n", bm->forceIfname);
+		quit("get_TAC_mult: Can't open %s\n", bm->assessprmIfname);
 
 	/** Get time series **/
 	/* Find time series name in parameter file */
@@ -963,7 +964,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 		quit("readTierAssessmentManagementXML: Tier_Assessment attribute group not found in input file %s.\n", fileName);
     
     bm->assess_share_params = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "assess_share_params");
-	bm->K_num_sexes = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "Num_Sexes");
+	bm->K_num_sexes = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "Num_Sexes");
     bm->RBCestimation.HistYrMin = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMin");
 	bm->RBCestimation.HistYrMax = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMax");
 	bm->RBCestimation.OverallMaxAge = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "OverallMaxAge");
@@ -976,7 +977,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->RBCestimation.UseSS = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseSS"));
     bm->RBCestimation.AssessDelay = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "AssessDelay"));
     bm->RBCestimation.UseTierBuffers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseTierBuffers"));
-    bm->RBCestimation.myTACbuffer = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "myTACbuffer");   // Nov 2026: was cast to int so fractions became 0
+    bm->RBCestimation.myTACbuffer = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "myTACbuffer");
     bm->RBCestimation.myTACperiod = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "myTACperiod"));
     bm->RBCestimation.myTACperiod_MCT = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "myTACperiod_MCT"));
     
@@ -1006,9 +1007,16 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->RBCestimation.Iseedz = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode, no_checking, "Iseedz");
     
 	// If seeds not provided generate them off the clock
-	if (!bm->RBCestimation.Iseedx) bm->RBCestimation.Iseedx = (int)clock();
-	if (!bm->RBCestimation.Iseedy) bm->RBCestimation.Iseedy = (int)clock();
-	if (!bm->RBCestimation.Iseedz) bm->RBCestimation.Iseedz = (int)clock();
+	/* Nov 2026: consecutive clock() calls usually return the same value, so the three seeds were identical.
+	   Now mix wall-clock time and CPU clock, scramble differently per seed, and keep each in 1..161803397
+	   (ran3 needs |seed| < MSEED). Generated seeds are logged so a run can be repeated (API-06c) */
+	{
+		unsigned long seedBase = (unsigned long)time(NULL) ^ ((unsigned long)clock() << 16);
+		if (!bm->RBCestimation.Iseedx) bm->RBCestimation.Iseedx = (int)(1 + (seedBase % 161803397UL));
+		if (!bm->RBCestimation.Iseedy) bm->RBCestimation.Iseedy = (int)(1 + ((seedBase * 69069UL + 1UL) % 161803397UL));
+		if (!bm->RBCestimation.Iseedz) bm->RBCestimation.Iseedz = (int)(1 + ((seedBase * 1103515245UL + 12345UL) % 161803397UL));
+		fprintf(bm->logFile, "Tier assessment seeds: Iseedx %d Iseedy %d Iseedz %d\n", bm->RBCestimation.Iseedx, bm->RBCestimation.Iseedy, bm->RBCestimation.Iseedz);
+	}
     
     /* SS related flags */
     bm->RBCestimation.SSForecastType = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSForecastType"));
@@ -1081,7 +1089,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     
     bm->RBCestimation.NumTriggers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "NumTriggers"));
     if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Tier_Assessment", groupingNode, no_checking, "TriggerPoints", &TrigPts, bm->RBCestimation.NumTriggers) == FALSE){
-		quit("Error: Unable to read parameter 'Tier6/TriggerPoints' from input file %s\n", fileName);
+		quit("Error: Unable to read parameter 'Tier_Assessment/TriggerPoints' from input file %s\n", fileName);
 	}
     
     /* Close kin parameters */
@@ -1147,7 +1155,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->RBCestimation.Use_TAC_mult = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "Use_TAC_mult");
 	get_TAC_mult(bm,"TAC_mult", &bm->tsTACmult, bm->t_units, warn);
 
-	bm->RBCestimation.min_TACchange = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "RBC_TACchange_min");   // Nov 2026: was cast to int so fractions became 0
+	bm->RBCestimation.min_TACchange = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "RBC_TACchange_min");
 
     bm->RBCestimation.MULTISPestNspecies = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "MULTISPestNspecies");
     bm->RBCestimation.nRBCaverage = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "nRBCaverage");

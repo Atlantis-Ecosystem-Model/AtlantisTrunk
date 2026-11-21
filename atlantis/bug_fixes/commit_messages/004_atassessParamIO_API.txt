@@ -1,0 +1,27 @@
+atassessParamIO.c review fixes (API-02..12)
+
+API-02: the useMultispAssess block in readModelAssessmentParameters is now nested inside useRBCTiers, so RBCspeciesParam is always allocated before it is read.
+
+API-02b: quit with a clear message if the assessment XML file can't be opened (was a NULL dereference).
+
+API-04: Fill_TACmult tested speciesParams[sp] (species index used as a parameter id); now tests isFished. Deferred otherwise: RBCspeciesArray[].TAC_mult is never read anywhere.
+
+API-04b: removed the always-true "if(scale_index != -1)" wrapper in Fill_TACmult. No behaviour change.
+
+API-05: get_TAC_mult error message now prints assessprmIfname (the file actually opened) instead of forceIfname.
+
+API-06: Num_Sexes read with integer_check instead of binary_check.
+
+API-06b: TriggerPoints error message now names Tier_Assessment instead of Tier6.
+
+API-06c: when Iseedx/y/z are 0 in the XML they were all set from consecutive clock() calls and so were usually identical. They are now built from time() mixed with clock(), scrambled differently per seed, kept within ran3's valid range (< MSEED), and written to the log file so a run can be repeated.
+
+API-07: DiscardFate allocated with K_num_detritus * 2 rows (harmless over-allocation; no overrun found).
+
+API-10: min_TACchange no longer cast to int, so fractional values are kept.
+
+API-12: assess_flag test changed from == TRUE to > 0 for consistency (no functional difference).
+
+Not changed: API-01, API-03, API-03b, API-11 (C, not bugs); API-07, API-08, API-09 (D, investigated, fix proposals in the review file awaiting decision).
+
+Build: configure && make succeed in a scratch copy; no new warnings in atassessParamIO.c.
