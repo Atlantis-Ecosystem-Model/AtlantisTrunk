@@ -6,6 +6,16 @@ As changed, removed, or added.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+- Cleaned up the SETas example folder so it holds only the files the example run uses (#105, @jacobkasper): alternative .prm and groups files, unused forcing files, CDL text copies of netCDF files, out-of-date reference outputs (outputFolderPristine and its zip), scripts with personal paths, and notes and support files no run uses.
+
+### Changed
+- Replaced the example run scripts with runSETas.sh (Linux/macOS), runSETas.bat (Windows) and a cleaned-up RunAtlantis.sh (Docker), all using the CI run command (#105, @jacobkasper).
+- ReactiveAtlantisToolExample.R now reads the outputs of the user's own run in example/outputFolder (#105, @jacobkasper).
+- Rewrote the example README and added the CI output folders to .gitignore (#105, @jacobkasper).
+
 
 ## [3.6723] - 2026-09-28 - Commit [5ad4666](https://github.com/Atlantis-Ecosystem-Model/AtlantisTrunk/commit/5ad46667f7977dabbeaad89ffe62e601bb1d82f4)
 
