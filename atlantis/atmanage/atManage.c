@@ -232,10 +232,10 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		Update_Port_Population(bm, llogfp);
     }
      
+
     if(!bm->EffortModelsActive) {
         // Check MPAs active or not then jump out - need MPA check as used by some catch only models
-        //CH if (bm->dayt != bm->predayt) {
-        if (bm->dayt != bm->tstop) {
+        if (bm->newday) {
             for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
                 Check_For_Active_MPA(bm, fishery_id);
                 if (bm->flagdisplace) {
@@ -358,7 +358,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
          }
         */
         /* Before do  management (spatially explicit or otherwise) identify active MPAs - needs to be hear as might want to use dynamic MOAs even without having an explicit effort model on - so need the routine here so it id activated regardless and isn't missed if the effort model is off and the 'continue' triggered */
-        if (bm->dayt != bm->predayt) {
+        if (bm->newday) {
             Check_For_Active_MPA(bm, fishery_id);
         }
 

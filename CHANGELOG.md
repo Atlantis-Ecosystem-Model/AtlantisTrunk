@@ -5,6 +5,15 @@ As changed, removed, or added.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [3.6722] - 2026-12-03 - Commit [] 
+
+### Added
+-Added new integer in atlantisboxmodel.h, newday, that is used in atManage.c instead of the currently used bm->predayt, which is not updated as necessary to enter the MPA loops in atManage.c (never for models with 24 hour timesteps, only once a day for models with 12 hour timesteps)
+-Added calculation of isnewday in attime.c
+
+### Changed
+-in atManage.c the two if-loops for the MPAs are changed from checking on bm->predayt to checking if bm->newday is true. 
+-CHANGELOG is updated.
 
 
 ## [3.6723] - 2026-09-28 - Commit [5ad4666](https://github.com/Atlantis-Ecosystem-Model/AtlantisTrunk/commit/5ad46667f7977dabbeaad89ffe62e601bb1d82f4)
