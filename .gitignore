@@ -21,3 +21,6 @@ Trunk2025.xcworkspace/xcuserdata/ful083.xcuserdatad/UserInterfaceState.xcusersta
 .Rproj.user/
 *.Rproj
 example/outputFolder/
+example/testFolder/
+example/out.txt
+example/outputFolderPrevious/

@@ -1,39 +1,45 @@
 README
 
-This README describes how to run the example Atlantis model. It should work with the latest version of the trunk version of Atlantis (the one you checked out from the svn repository).
+This folder holds SETas, the example Atlantis model. It is a very simple model with 11 boxes and 31 ecological groups. Use it to check that you have compiled Atlantis correctly and that it runs on your system. It should run with the latest version of Atlantis on the dev branch of this repository, and the GitHub CI workflow (.github/workflows/build_run_SETAS1.yml) runs it on every push and pull request.
 
-Please follow the instructions on the Atlantis wiki regarding how to compile and run Atlantis. 
+Please follow the instructions on the Atlantis wiki and in the manual on how to compile and run Atlantis. If you have problems installing Atlantis or getting the example to run, look there first. You can also find help in the Atlantis Google group.
 
-These examples files are provided to allow you to make sure you have successfully compiled Atlantis and it will run on your system. 
+Please note you should not attempt to develop an Atlantis model in isolation. Considerable discussion and advice from Beth Fulton and the wider Atlantis community is required to successfully develop an Atlantis model.
 
-This is a very simple model example with 11 boxes and 31 ecological groups.
+The model is supported by a small number of developers, so things can slip through the cracks (like forgetting to update the example files for new parameters added to allow for new functionality). We try to keep this to a minimum, but if you find any mistakes, broken links or files please let us know and we will prioritise fixing them.
 
-if you have any issues installing the model or getting the simple example run to work please look on the wiki or in the manual guidance. You can also find help in the Atlantis Google group.
+Files
 
-Please note you should not attempt to develop an Atlantis model in isolation. 
-Considerable discussion and advice from Beth Fulton and the wider Atlantis community is required to successfully develop an Atlantis model. 
+  INIT_VMPA_Jan2015.nc                 initial conditions
+  VMPA_setas.bgm                       box geometry
+  VMPA_setas_run_fishing_F_Trunk.prm   run parameters (-r)
+  VMPA_setas_force_fish_Trunk.prm      forcing parameters (-f)
+  VMPA_setas_physics.prm               physics parameters (-p)
+  VMPA_setas_biol_fishing_Trunk.prm    biology parameters (-b)
+  VMPA_setas_harvest_F_Trunk.prm       harvest parameters (-h)
+  SETasGroupsDem.csv                   functional groups (-s)
+  SETasFisheries.csv                   fisheries (-q)
+  SETas_Migrations.csv                 migrations (-m)
+  inputs/                              forcing files named in the forcing parameters
+  runSETas.sh                          run script for Linux and macOS
+  runSETas.bat                         run script for Windows
+  RunAtlantis.sh                       run script used inside the Docker image
+  ReactiveAtlantisToolExample.R        example of exploring the outputs with the ReactiveAtlantis R package
 
-Also the model is supported by a small number of developers and so things can slip through the cracks (like forgetting to update the example files for new parameters added to allow for new functionality). We try to keep this to a minimum, but mistakes are made and if you find any mistakes, broken links or files please let us know and we will prioritise fixing that.
+Running the example
 
-Base test files:
+On Linux and macOS, build and install Atlantis so that atlantisMerged is on your PATH, then run ./runSETas.sh from this folder. The command is
 
-atlantis -i INIT_VMPA_Jan2015.nc 0 -o outputSETAS.nc -r VMPA_setas_run_fishing_F_Trunk.prm -f VMPA_setas_force_fish_Trunk.prm -p VMPA_setas_physics.prm -b VMPA_setas_biol_fishing_Trunk.prm -h VMPA_setas_harvest_F_Trunk.prm  -s SETasGroupsDem.csv -q SETasFisheries.csv -d OutputFolderTest
+atlantisMerged -i INIT_VMPA_Jan2015.nc 0 -o outputSETAS.nc -r VMPA_setas_run_fishing_F_Trunk.prm -f VMPA_setas_force_fish_Trunk.prm -p VMPA_setas_physics.prm -b VMPA_setas_biol_fishing_Trunk.prm -m SETas_Migrations.csv -h VMPA_setas_harvest_F_Trunk.prm -s SETasGroupsDem.csv -q SETasFisheries.csv -d outputFolder
 
-On Windows you should be able to use the runsetasNew.bat to run the model after you have sucessfully compiled the executable. The command line should look like
-atlantismain -i INIT_VMPA_Jan2015.nc 0 -o outputSETAS.nc -r VMPA_setas_run_fishing_F_Trunk.prm -f VMPA_setas_force_fish_Trunk.prm -p VMPA_setas_physics.prm -b VMPA_setas_biol_fishing_Trunk.prm -h VMPA_setas_harvest_F_Trunk.prm  -s SETasGroupsDem.csv -q SETasFisheries.csv -d outputFolderPristine
+On Windows, build atlantismain.exe and run runSETas.bat from this folder. It runs the same command with atlantismain in place of atlantisMerged.
 
-On Linux the runTrunk is a good place to start but will require some editing before it will run but the command line should look like. 
-atlantisMerged -i INIT_VMPA_Jan2015.nc 0 -o outputSETAS.nc -r VMPA_setas_run_fishing_F_Trunk.prm -f VMPA_setas_force_fish_Trunk.prm -p VMPA_setas_physics.prm -b VMPA_setas_biol_fishing_Trunk.prm -h VMPA_setas_harvest_F_Trunk.prm  -s SETasGroupsDem.csv -q SETasFisheries.csv -d outputFolderPristine
+The outputs are written to outputFolder, which git ignores.
 
-On Mac the 
-atlantisMerged -i INIT_VMPA_Jan2015.nc 0 -o outputSETAS.nc -r VMPA_setas_run_fishing_F_Trunk.prm -f VMPA_setas_force_fish_Trunk.prm -p VMPA_setas_physics.prm -b VMPA_setas_biol_fishing_Trunk.prm -h VMPA_setas_harvest_F_Trunk.prm  -s SETasGroupsDem.csv -q SETasFisheries.csv -d outputFolderPristine
-
-Note running the model will generate WARNINGS this is intentional as they are flagging some parameter combinations that are valid for some systems but not others so it is better to let people know so that it is an intentional acceptance of the configuration. You will know whether the model is running if it loads and starts seeing it ticking over with messages such as
+Running the model will generate WARNINGS. This is intentional: they flag parameter combinations that are valid for some systems but not others, so that accepting the configuration is a deliberate choice. You will know the model is running if it loads and you see it ticking over with messages such as
 
 t = 0.5, hd.t = 1.75, TofY: 0, % Done: 0.006849
 t = 1, hd.t = 2.25, TofY: 1, % Done: 0.013699
 t = 1.5, hd.t = 2.75, TofY: 1, % Done: 0.020548
 t = 2, hd.t = 3.25, TofY: 2, % Done: 0.027397
 t = 2.5, hd.t = 3.75, TofY: 2, % Done: 0.034247
-
-
