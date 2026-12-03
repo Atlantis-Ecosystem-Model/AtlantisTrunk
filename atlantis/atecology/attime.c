@@ -64,6 +64,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 	double thisday = bm->dayt;
 	double lastday = bm->predayt;
 	int newflagday = 0;
+        int isnewday = 0; /* <1 on the first time step of a new model day */ 
 	int totnz = bm->wcnz + bm->sednz;
 	int i, j;
 	double PointInYear;
@@ -76,6 +77,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 
 	if (thisday >= (lastday + 1.0)) {
 		lastday = thisday;
+                isnewday = 1; 
 		Time_OYr(bm, thisday);
 
 		/* Reset the checked array */
@@ -93,6 +95,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 	/* Reset MSEBoxModel values */
 	bm->dayt = thisday;
 	bm->predayt = lastday;
+        bm->newday = isnewday;
 	bm->flagday = newflagday;
 	bm->DayInYear = PointInYear;
 
